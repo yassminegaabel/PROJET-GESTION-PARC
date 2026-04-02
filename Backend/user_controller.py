@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
 from models import User
-from schemas import UserCreate, UserUpdate, UserWithoutPassword, UserWithPassword
+from schemas import LoginData, UserCreate, UserUpdate, UserWithoutPassword, UserWithPassword
 
 router = APIRouter(tags=["Users"])
 
@@ -20,7 +20,7 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
 # ---------- GET ALL USERS ----------
 @router.get("/users", response_model=list[UserWithoutPassword])
 def read_users(db: Session = Depends(get_db)):
-    return db.query(User).all()
+    return db.query(User).order_by(User.id).all()
 
 
 # ---------- GET USER BY ID ----------
@@ -57,3 +57,24 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
     db.delete(user)
     db.commit()
     return {"message": "User deleted successfully"}
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return plain_password == hashed_password
+    #return pwd_context.verify(plain_password, hashed_password)
+
+
+@router.post("/login")
+def login(data: LoginData, db: Session = Depends(get_db)):
+    user: User = db.query(User).filter(User.email == data.email).first()
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+    if not data.password == user.password:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "role": user.role,
+    }

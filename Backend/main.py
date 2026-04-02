@@ -8,6 +8,7 @@ from user_controller import router as user_router
 from category_controller import router as category_router
 from items_controller import router as items_router
 
+
 # Create tables
 Base.metadata.create_all(bind=engine)
 

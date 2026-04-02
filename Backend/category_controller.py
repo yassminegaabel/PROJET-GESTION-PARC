@@ -30,7 +30,7 @@ def create_categories(categories: list[CategoryCreate], db: Session = Depends(ge
 # ---------- GET ALL CATEGORIES ----------
 @router.get("/categories", response_model=list[CategoryWithoutItems])
 def read_categories(db: Session = Depends(get_db)):
-    return db.query(Category).all()
+    return db.query(Category).order_by(Category.name).all()
 
 
 # ---------- GET CATEGORY BY ID ----------
